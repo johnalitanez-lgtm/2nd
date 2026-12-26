@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SweldoRight PH - MyGov PayCheck</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef2f7;display:flex;justify-content:center;padding:20px;margin:0}
+.card{background:#fff;padding:25px;border-radius:14px;width:100%;max-width:430px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+h3{text-align:center;color:#1a365d;margin-top:0}
+label{font-weight:bold;font-size:13px;display:block;margin-top:8px}
+input{width:100%;padding:10px;margin:5px 0 12px;border-radius:6px;border:1px solid #ccc;box-sizing:border-box;font-size:14px}
+button{width:100%;padding:12px;background:#0f766e;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px;margin-top:8px}
+button:hover{background:#0d5e58}
+.result{background:#f0fdfa;padding:14px;border-radius:8px;margin-top:15px;white-space:pre-line;font-family:monospace;font-size:13px;border:1px solid #99f6e0;min-height:110px}
+</style>
+</head>
+<body>
+<div class="card">
+<h3>SweldoRight PH<br>MyGov PayCheck Analyzer</h3>
+
+<label>Annual Gross Salary</label>
+<input id="gross" type="number" placeholder="600000" value="600000">
+
+<label>GSIS Contribution</label>
+<input id="gsis" type="number" placeholder="50000" value="50000">
+
+<label>PhilHealth Premium</label>
+<input id="phil" type="number" placeholder="12000" value="12000">
+
+<label>Pag-IBIG Contribution</label>
+<input id="pagibig" type="number" placeholder="5000" value="5000">
+
+<label>Other Non-Taxable</label>
+<input id="other" type="number" placeholder="0" value="0">
+
+<button onclick="calculateTax()">ANALYZE MY PAY</button>
+<button onclick="clearAll()" style="background:#64748b;">CLEAR</button>
+
+<div id="result" class="result">Your payslip analysis will appear here...</div>
+</div>
+
+<script>
+function getTax(taxable){
+    if(taxable <= 250000) return 0;
+    if(taxable <= 400000) return (taxable - 250000) * 0.15;
+    if(taxable <= 800000) return 22500 + (taxable - 400000) * 0.20;
+    if(taxable <= 2000000) return 102500 + (taxable - 800000) * 0.25;
+    if(taxable <= 8000000) return 402500 + (taxable - 2000000) * 0.30;
+    return 2202500 + (taxable - 8000000) * 0.35;
+}
+
+function calculateTax(){
+    const gross = parseFloat(document.getElementById('gross').value) || 0;
+    const gsis = parseFloat(document.getElementById('gsis').value) || 0;
+    const phil = parseFloat(document.getElementById('phil').value) || 0;
+    const pag = parseFloat(document.getElementById('pagibig').value) || 0;
+    const other = parseFloat(document.getElementById('other').value) || 0;
+
+    let taxable = gross - (gsis + phil + pag + other);
+    if(taxable < 0) taxable = 0;
+
+    const annualTax = getTax(taxable);
+    const monthlyTax = annualTax / 12;
+    const netAnnual = gross - annualTax;
+    const netMonthly = netAnnual / 12;
+
+    const fmt = (n) => n.toLocaleString('en-PH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    document.getElementById('result').innerText =
+`Taxable Income : ₱${fmt(taxable)}
+Annual Tax Due : ₱${fmt(annualTax)}
+Monthly Tax    : ₱${fmt(monthlyTax)}
+
+Net Annual Pay : ₱${fmt(netAnnual)}
+Net Monthly Pay: ₱${fmt(netMonthly)}`;
+}
+
+function clearAll(){
+    document.getElementById('gross').value = "";
+    document.getElementById('gsis').value = "";
+    document.getElementById('phil').value = "";
+    document.getElementById('pagibig').value = "";
+    document.getElementById('other').value = "";
+    document.getElementById('result').innerText = "Your payslip analysis will appear here...";
+}
+</script>
+</body>
+</html>
